@@ -1,0 +1,10 @@
+@tokenUrl = http://localhost:8089/realms/open-jsd/protocol/openid-connect/token
+@username = alice
+@password = REPLACE_LOCALLY
+
+### Get an access token from Keycloak
+# @name getToken
+POST {{tokenUrl}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=http-client&username={{username}}&password={{password}}&scope=openid

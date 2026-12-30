@@ -1,0 +1,54 @@
+@baseUrl = http://localhost:8080
+@tokenUrl = http://localhost:8089/realms/open-jsd/protocol/openid-connect/token
+@username = alice
+@password = alice123
+
+### Get a Keycloak access token
+# @name getToken
+POST {{tokenUrl}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=http-client&username={{username}}&password={{password}}&scope=openid
+
+### Create a Job
+# @name createJob
+POST {{baseUrl}}/api/v1/jobs
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "type": "PDF_GENERATION",
+  "payload": "{\"documentId\":\"demo-123\",\"format\":\"A4\"}",
+  "priority": "MEDIUM"
+}
+
+### List my Jobs
+GET {{baseUrl}}/api/v1/jobs?page=0&size=20&direction=DESC
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### List Jobs filtered by status and type
+GET {{baseUrl}}/api/v1/jobs?page=0&size=10&direction=ASC&status=PENDING&type=PDF_GENERATION
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### Get the created Job (send Create a Job first)
+GET {{baseUrl}}/api/v1/jobs/{{createJob.response.body.$.id}}
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### Cancel the created Job (send Create a Job first)
+PUT {{baseUrl}}/api/v1/jobs/{{createJob.response.body.$.id}}/cancel
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### Cancel again: should return 409 (send Create a Job first)
+PUT {{baseUrl}}/api/v1/jobs/{{createJob.response.body.$.id}}/cancel
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### Get a non-existent UUID: should return 404
+GET {{baseUrl}}/api/v1/jobs/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### Invalid pagination: should return 400
+GET {{baseUrl}}/api/v1/jobs?page=-1&size=20
+Authorization: Bearer {{getToken.response.body.$.access_token}}
+
+### No token: should return 401
+GET {{baseUrl}}/api/v1/jobs

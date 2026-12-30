@@ -2807,5 +2807,27 @@
   },
   "clientPolicies": {
     "policies": []
-  }
+  },
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "One",
+      "email": "alice@openjsd.local",
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-open-jsd",
+        "USER"
+      ]
+    }
+  ]
 }

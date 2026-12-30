@@ -17,7 +17,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(
-                        (auth) -> auth.requestMatchers("/health/secure").authenticated()
+                        (auth) -> auth
                                 .requestMatchers("/health").permitAll()
                                 .requestMatchers("/admin/**").hasRole("admin")
                                 .anyRequest().authenticated())

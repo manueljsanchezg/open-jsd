@@ -8,27 +8,37 @@ import org.hibernate.annotations.UuidGenerator;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(
+        name = "uk_job_owner_idempotency_key",
+        columnNames = { "owner_subject", "idempotency_key" }))
 public class Job {
 
     @Id
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
-    @Column(nullable = false)
+    @Column(name = "owner_subject", nullable = false)
     private String ownerSubject;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Type type;
 
     @Column(nullable = false)
     private String payload;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = true)
     private Priority priority;
 
@@ -51,7 +61,7 @@ public class Job {
     @Column(nullable = true)
     private Integer maxAttempts;
 
-    @Column(unique = true, updatable = false)
+    @Column(name = "idempotency_key", updatable = false)
     private String idempotencyKey;
 
     @Column(nullable = true)
